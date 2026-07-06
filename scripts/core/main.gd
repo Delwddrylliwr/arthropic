@@ -3,9 +3,10 @@ extends Node2D
 const CAMERA_FOLLOW_RATE := 8.0
 const PLAYER_ATTACK_RANGE := 90.0
 
-@onready var _debug_label:   Label       = $DebugOverlay/DebugLabel
-@onready var _marker_radial: MarkerRadial = $MarkerRadial
-@onready var _camera:        Camera2D    = $Camera2D
+@onready var _debug_label:    Label        = $DebugOverlay/DebugLabel
+@onready var _marker_radial:  MarkerRadial = $MarkerRadial
+@onready var _camera:         Camera2D     = $Camera2D
+@onready var _anatomy_config: AnatomyConfig = $AnatomyConfig
 
 var _colony_hub: ColonyHub = null
 
@@ -13,6 +14,7 @@ func _ready() -> void:
 	InputScheme.phase_changed.connect(_on_state_changed)
 	InputScheme.mode_changed.connect(_on_state_changed)
 	InputScheme.slot_pressed.connect(_on_slot_pressed)
+	_anatomy_config.config_changed.connect(_on_config_changed)
 	_refresh_label()
 
 	await get_tree().process_frame
@@ -43,6 +45,14 @@ func _wire_unit(unit: CreatureBody) -> void:
 		ai.set_marker_radial(_marker_radial)
 		if _colony_hub:
 			ai.set_colony_origin(_colony_hub.global_position)
+	if unit.caste_id >= 0:
+		unit.set_configured_parts(_anatomy_config.get_parts_for_caste(unit.caste_id))
+
+func _on_config_changed(caste_id: int, _slot: int, _part: AnatomyPartResource) -> void:
+	for node in get_tree().get_nodes_in_group("colony_units"):
+		var unit := node as CreatureBody
+		if unit and unit.caste_id == caste_id:
+			unit.set_configured_parts(_anatomy_config.get_parts_for_caste(caste_id))
 
 func _process(delta: float) -> void:
 	var body := GameState.possessed_body as Node2D

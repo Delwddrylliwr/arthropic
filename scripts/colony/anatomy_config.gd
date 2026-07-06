@@ -2,6 +2,7 @@ class_name AnatomyConfig
 extends Node
 
 signal config_changed(caste_id: int, slot: int, part: AnatomyPartResource)
+signal selection_changed(caste_id: int, slot: int)
 
 const CASTE_COUNT := 4
 const SLOT_COUNT  := 5
@@ -25,8 +26,14 @@ func _on_slot_pressed(slot: int) -> void:
 	if InputScheme.mode != InputScheme.Mode.PRIMARY:
 		return
 	if slot < CASTE_COUNT:
-		_selected_caste = slot
-		print("Anatomy config: caste %d selected" % slot)
+		# Re-pressing the selected caste's button steps down the move rows;
+		# any other caste button switches column. Button 5 edits the cell.
+		if slot == _selected_caste:
+			navigate_slot(1)
+		else:
+			_selected_caste = slot
+			print("Anatomy config: caste %d selected" % slot)
+		emit_signal("selection_changed", _selected_caste, _selected_slot)
 	else:
 		_cycle_part_for_selected()
 
@@ -56,3 +63,17 @@ func build_anatomy_for_caste(caste_id: int) -> AnatomyParts:
 
 func navigate_slot(direction: int) -> void:
 	_selected_slot = wrapi(_selected_slot + direction, 0, SLOT_COUNT)
+
+func get_selected_caste() -> int:
+	return _selected_caste
+
+func get_selected_slot() -> int:
+	return _selected_slot
+
+func get_parts_for_caste(caste_id: int) -> Array:
+	var parts: Array = []
+	for slot in range(SLOT_COUNT):
+		var part: AnatomyPartResource = _assignments[caste_id][slot]
+		if part:
+			parts.append(part)
+	return parts

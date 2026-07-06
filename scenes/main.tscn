@@ -16,7 +16,7 @@ zoom = Vector2(1, 1)
 [node name="MarkerRadial" type="Node" parent="."]
 script = ExtResource("2_radial")
 
-[node name="AnatomyConfig" type="Node" parent="."]
+[node name="AnatomyConfig" type="Node" parent="." groups=["anatomy_config"]]
 script = ExtResource("3_anat")
 
 [node name="DebugOverlay" type="CanvasLayer" parent="."]

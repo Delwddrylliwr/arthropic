@@ -43,6 +43,17 @@ func _physics_process(delta: float) -> void:
 	if not is_staggered():
 		move_and_slide()
 
+# Rebuild anatomy from colony config. Innate parts absorb first so they
+# anchor the diminishing-returns stack; configured parts layer on top.
+func set_configured_parts(configured: Array) -> void:
+	anatomy = AnatomyParts.new()
+	for part in innate_parts:
+		anatomy.absorb(part)
+	for part: AnatomyPartResource in configured:
+		anatomy.absorb(part)
+	if move_set:
+		move_set.anatomy = anatomy
+
 func take_damage(amount: float, source: String = "") -> void:
 	health -= amount
 	emit_signal("damaged", amount, source)

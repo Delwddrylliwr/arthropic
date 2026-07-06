@@ -1,8 +1,11 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/hud_strategic.gd" id="1_hud"]
 
 [node name="HudStrategic" type="CanvasLayer" groups=["hud_strategic"]]
 layer = 10
 visible = false
+script = ExtResource("1_hud")
 
 [node name="Panel" type="PanelContainer" parent="."]
 offset_left = 20.0
@@ -17,7 +20,11 @@ text = "STRATEGIC — CASTE ANATOMY CONFIG"
 theme_override_font_sizes/font_size = 14
 
 [node name="SubTitle" type="Label" parent="Panel/VBox"]
-text = "[1-4] Select caste  |  [5] Cycle anatomy part  |  Hold TAB: return to combat"
+text = "[1-4] Select caste (re-press: next row)  |  [5] Cycle part in cell  |  Hold TAB: combat"
+theme_override_font_sizes/font_size = 11
+
+[node name="StatusLabel" type="Label" parent="Panel/VBox"]
+text = ""
 theme_override_font_sizes/font_size = 11
 
 [node name="CasteGrid" type="GridContainer" parent="Panel/VBox"]
