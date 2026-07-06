@@ -48,5 +48,7 @@ func _check_reversions() -> void:
 		if _marker_radial:
 			trail_bonus = trail_strength_at(cb.global_position, _marker_radial.get_trail_points())
 		if should_revert(cb, dist, trail_bonus):
-			if cb.has_method("order_revert"):
-				cb.order_revert()
+			# order_revert lives on the AI child, not the body itself.
+			var ai := cb.get_node_or_null("InsectAI")
+			if ai and ai.has_method("order_revert"):
+				ai.order_revert()

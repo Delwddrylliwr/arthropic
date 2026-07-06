@@ -1,6 +1,8 @@
 extends Node
 
 func _physics_process(_delta: float) -> void:
+	if GameState.possessed_body == null or not is_instance_valid(GameState.possessed_body):
+		return
 	var body := GameState.possessed_body as CreatureBody
 	if not body:
 		return
