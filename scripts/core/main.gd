@@ -1,7 +1,10 @@
 extends Node2D
 
+const CAMERA_FOLLOW_RATE := 8.0
+
 @onready var _debug_label:   Label       = $DebugOverlay/DebugLabel
 @onready var _marker_radial: MarkerRadial = $MarkerRadial
+@onready var _camera:        Camera2D    = $Camera2D
 
 func _ready() -> void:
 	InputScheme.phase_changed.connect(_on_state_changed)
@@ -18,6 +21,8 @@ func _wire_scene() -> void:
 		GameState.possess(player)
 		_marker_radial.set_player_ref(player)
 		player.damaged.connect(_on_player_damaged)
+		_camera.global_position = player.global_position
+		_camera.zoom = Vector2.ONE
 
 	var colony_hub := get_tree().get_first_node_in_group("colony_hubs") as Node2D
 	for unit in get_tree().get_nodes_in_group("colony_units"):
@@ -28,6 +33,12 @@ func _wire_scene() -> void:
 				ai.set_colony_origin(colony_hub.global_position)
 
 	PhaseManager.refresh_node_refs()
+
+func _process(delta: float) -> void:
+	var body := GameState.possessed_body as Node2D
+	if body and is_instance_valid(body):
+		var t := 1.0 - exp(-CAMERA_FOLLOW_RATE * delta)
+		_camera.global_position = _camera.global_position.lerp(body.global_position, t)
 
 func _on_state_changed(_v: int) -> void:
 	_refresh_label()
