@@ -8,6 +8,10 @@ signal died()
 @export var max_health: float = 100.0
 @export var speed: float = 100.0
 @export var caste_id: int = -1
+# Anatomy this body hatches with, as .tres paths (hand-editable in scenes).
+@export var innate_part_paths: PackedStringArray = PackedStringArray()
+
+var innate_parts: Array[AnatomyPartResource] = []
 
 var health: float
 var anatomy: AnatomyParts = AnatomyParts.new()
@@ -24,6 +28,11 @@ var _action_flash: float = 0.0
 
 func _ready() -> void:
 	health = max_health
+	for path in innate_part_paths:
+		var part := load(path) as AnatomyPartResource
+		if part:
+			innate_parts.append(part)
+			anatomy.absorb(part)
 	if move_set:
 		move_set.anatomy = anatomy
 

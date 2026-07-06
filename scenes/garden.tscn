@@ -1,9 +1,10 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/creatures/player_bug.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/creatures/rival_bug.tscn" id="2_rival"]
 [ext_resource type="PackedScene" path="res://scenes/colony/colony_hub.tscn" id="3_colony"]
 [ext_resource type="Script" path="res://scripts/core/garden.gd" id="4_garden"]
+[ext_resource type="PackedScene" path="res://scenes/colony/rival_nest.tscn" id="5_nest"]
 
 [node name="Garden" type="Node2D"]
 script = ExtResource("4_garden")
@@ -14,5 +15,21 @@ position = Vector2(400, 300)
 [node name="ColonyHub" parent="." instance=ExtResource("3_colony")]
 position = Vector2(200, 300)
 
+[node name="RivalNest" parent="." instance=ExtResource("5_nest")]
+position = Vector2(1000, 350)
+
 [node name="RivalBug" parent="." instance=ExtResource("2_rival")]
 position = Vector2(780, 300)
+innate_part_paths = PackedStringArray("res://resources/anatomy_parts/mandibles.tres")
+
+[node name="RivalBug2" parent="." instance=ExtResource("2_rival")]
+position = Vector2(950, 250)
+innate_part_paths = PackedStringArray("res://resources/anatomy_parts/venom_gland.tres")
+
+[node name="RivalBug3" parent="." instance=ExtResource("2_rival")]
+position = Vector2(1050, 450)
+innate_part_paths = PackedStringArray("res://resources/anatomy_parts/carapace_thickness.tres")
+
+[node name="RivalBug4" parent="." instance=ExtResource("2_rival")]
+position = Vector2(700, 300)
+innate_part_paths = PackedStringArray("res://resources/anatomy_parts/raptorial_forelimbs.tres")

@@ -5,10 +5,12 @@ const PATROL_RADIUS   := 200.0
 const PATROL_INTERVAL := 5.0
 const DETECT_RANGE    := 150.0
 const ATTACK_RANGE    :=  40.0
+const ATTACK_COOLDOWN := 1.2
 
 enum State { PATROL, CHASE, ATTACK }
 
 var _state: int = State.PATROL
+var _attack_timer: float = 0.0
 var _patrol_origin: Vector2 = Vector2.ZERO
 var _patrol_target: Vector2 = Vector2.ZERO
 var _patrol_timer: float = 0.0
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_new_patrol_target()
 
 func _physics_process(delta: float) -> void:
+	_attack_timer = maxf(0.0, _attack_timer - delta)
 	if not _body or _body.is_staggered():
 		return
 	match _state:
@@ -53,7 +56,8 @@ func _tick_attack(delta: float) -> void:
 		_state = State.PATROL
 		return
 	_body.velocity = Vector2.ZERO
-	if _move_set:
+	if _move_set and _attack_timer <= 0.0:
+		_attack_timer = ATTACK_COOLDOWN
 		var best := _body.anatomy.strongest_move()
 		if best < 0: best = CycleResolver.BITE
 		_move_set.execute(best, _target)

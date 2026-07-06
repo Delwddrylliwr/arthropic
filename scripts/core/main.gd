@@ -1,10 +1,13 @@
 extends Node2D
 
 const CAMERA_FOLLOW_RATE := 8.0
+const PLAYER_ATTACK_RANGE := 90.0
 
 @onready var _debug_label:   Label       = $DebugOverlay/DebugLabel
 @onready var _marker_radial: MarkerRadial = $MarkerRadial
 @onready var _camera:        Camera2D    = $Camera2D
+
+var _colony_hub: ColonyHub = null
 
 func _ready() -> void:
 	InputScheme.phase_changed.connect(_on_state_changed)
@@ -24,15 +27,22 @@ func _wire_scene() -> void:
 		_camera.global_position = player.global_position
 		_camera.zoom = Vector2.ONE
 
-	var colony_hub := get_tree().get_first_node_in_group("colony_hubs") as Node2D
+	_colony_hub = get_tree().get_first_node_in_group("colony_hubs") as ColonyHub
+	if _colony_hub:
+		_colony_hub.unit_spawned.connect(_wire_unit)
+		_colony_hub.spawn_initial_population()
 	for unit in get_tree().get_nodes_in_group("colony_units"):
-		var ai := unit.get_node_or_null("InsectAI") as InsectAI
-		if ai:
-			ai.set_marker_radial(_marker_radial)
-			if colony_hub:
-				ai.set_colony_origin(colony_hub.global_position)
+		if unit is CreatureBody:
+			_wire_unit(unit)
 
 	PhaseManager.refresh_node_refs()
+
+func _wire_unit(unit: CreatureBody) -> void:
+	var ai := unit.get_node_or_null("InsectAI") as InsectAI
+	if ai:
+		ai.set_marker_radial(_marker_radial)
+		if _colony_hub:
+			ai.set_colony_origin(_colony_hub.global_position)
 
 func _process(delta: float) -> void:
 	var body := GameState.possessed_body as Node2D
@@ -60,7 +70,7 @@ func _nearest_hostile(body: CreatureBody) -> CreatureBody:
 	for node in get_tree().get_nodes_in_group("hostile_units"):
 		if node is CreatureBody:
 			var d := body.global_position.distance_to(node.global_position)
-			if d < min_d:
+			if d < min_d and d <= PLAYER_ATTACK_RANGE:
 				min_d = d
 				best = node
 	return best

@@ -7,8 +7,10 @@ const WANDER_RADIUS    := 80.0
 const WANDER_INTERVAL  := 3.0
 const ATTACK_RANGE     := 40.0
 const DETECT_RANGE     := 120.0
+const ATTACK_COOLDOWN  := 1.2
 
 var _state: int = State.IDLE
+var _attack_timer: float = 0.0
 var _wander_target: Vector2 = Vector2.ZERO
 var _wander_timer: float = 0.0
 var _combat_target: CreatureBody = null
@@ -23,6 +25,7 @@ func _ready() -> void:
 	_move_set = _body.move_set if _body else null
 
 func _physics_process(delta: float) -> void:
+	_attack_timer = maxf(0.0, _attack_timer - delta)
 	if not _body or _body.is_staggered():
 		return
 	match _state:
@@ -70,7 +73,8 @@ func _tick_combat(delta: float) -> void:
 		_move_toward(_combat_target.global_position, delta)
 	else:
 		_body.velocity = Vector2.ZERO
-		if _move_set:
+		if _move_set and _attack_timer <= 0.0:
+			_attack_timer = ATTACK_COOLDOWN
 			var best := _body.anatomy.strongest_move()
 			if best < 0: best = CycleResolver.BITE
 			_move_set.execute(best, _combat_target)
