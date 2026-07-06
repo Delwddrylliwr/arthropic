@@ -6,10 +6,14 @@ const REVERT_CHECK_INTERVAL := 2.0
 
 var _colony_origin: Vector2 = Vector2.ZERO
 var _revert_timer: float = 0.0
+var _marker_radial: MarkerRadial = null
 
 func _ready() -> void:
 	if get_parent().has_method("get_center"):
 		_colony_origin = get_parent().get_center()
+
+func set_marker_radial(mr: MarkerRadial) -> void:
+	_marker_radial = mr
 
 func _process(delta: float) -> void:
 	_revert_timer += delta
@@ -17,9 +21,11 @@ func _process(delta: float) -> void:
 		_revert_timer = 0.0
 		_check_reversions()
 
-func should_revert(unit: CreatureBody, distance_from_home: float) -> bool:
+# A fresh trail nearby suppresses (but never eliminates) reversion, letting
+# the player pull colony support further from home along their path.
+func should_revert(unit: CreatureBody, distance_from_home: float, trail_bonus: float = 0.0) -> bool:
 	var t := clampf(distance_from_home / MAX_RANGE, 0.0, 1.0)
-	var prob := t * t  # quadratic falloff
+	var prob := t * t * (1.0 - clampf(trail_bonus, 0.0, 0.9))
 	return randf() < prob
 
 func trail_strength_at(pos: Vector2, trail_points: PackedVector2Array) -> float:
@@ -38,6 +44,9 @@ func _check_reversions() -> void:
 		if cb == null:
 			continue
 		var dist: float = cb.global_position.distance_to(_colony_origin)
-		if should_revert(cb, dist):
+		var trail_bonus := 0.0
+		if _marker_radial:
+			trail_bonus = trail_strength_at(cb.global_position, _marker_radial.get_trail_points())
+		if should_revert(cb, dist, trail_bonus):
 			if cb.has_method("order_revert"):
 				cb.order_revert()

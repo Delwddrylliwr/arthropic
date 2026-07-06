@@ -31,6 +31,7 @@ func _wire_scene() -> void:
 
 	_colony_hub = get_tree().get_first_node_in_group("colony_hubs") as ColonyHub
 	if _colony_hub:
+		_colony_hub.get_recruitment().set_marker_radial(_marker_radial)
 		_colony_hub.unit_spawned.connect(_wire_unit)
 		_colony_hub.spawn_initial_population()
 	for unit in get_tree().get_nodes_in_group("colony_units"):
@@ -45,6 +46,7 @@ func _wire_unit(unit: CreatureBody) -> void:
 		ai.set_marker_radial(_marker_radial)
 		if _colony_hub:
 			ai.set_colony_origin(_colony_hub.global_position)
+			ai.set_rally_points(_colony_hub.get_rally_points())
 	if unit.caste_id >= 0:
 		unit.set_configured_parts(_anatomy_config.get_parts_for_caste(unit.caste_id))
 

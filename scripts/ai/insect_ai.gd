@@ -19,6 +19,7 @@ var _body: CreatureBody = null
 var _move_set: MoveSet = null
 var _colony_origin: Vector2 = Vector2.ZERO
 var _marker_radial: MarkerRadial = null
+var _rally_points: RallyPoints = null
 
 func _ready() -> void:
 	_body     = get_parent() as CreatureBody
@@ -40,6 +41,16 @@ func set_colony_origin(pos: Vector2) -> void:
 func set_marker_radial(mr: MarkerRadial) -> void:
 	_marker_radial = mr
 
+func set_rally_points(rp: RallyPoints) -> void:
+	_rally_points = rp
+
+# Where this unit idles: a strategic pheromone bias if one is standing for
+# its caste, otherwise the colony itself. Reversion ignores the bias.
+func _home_position() -> Vector2:
+	if _rally_points and _rally_points.has_bias(_body.caste_id):
+		return _rally_points.get_caste_bias(_body.caste_id)
+	return _colony_origin
+
 func order_revert() -> void:
 	_state = State.REVERT
 	_combat_target = null
@@ -48,8 +59,8 @@ func _tick_idle(delta: float) -> void:
 	_wander_timer += delta
 	if _wander_timer >= WANDER_INTERVAL:
 		_wander_timer = 0.0
-		_wander_target = _colony_origin + Vector2(randf_range(-WANDER_RADIUS, WANDER_RADIUS),
-		                                           randf_range(-WANDER_RADIUS, WANDER_RADIUS))
+		_wander_target = _home_position() + Vector2(randf_range(-WANDER_RADIUS, WANDER_RADIUS),
+		                                             randf_range(-WANDER_RADIUS, WANDER_RADIUS))
 
 	_move_toward(_wander_target, delta)
 	_check_for_marker()
