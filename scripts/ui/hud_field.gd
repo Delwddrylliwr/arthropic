@@ -12,6 +12,7 @@ const MARKER_LABELS: Array[String] = [
 @onready var _slots: Array[Label] = [
 	$MoveBar/Slot0, $MoveBar/Slot1, $MoveBar/Slot2, $MoveBar/Slot3, $MoveBar/Slot4]
 @onready var _hp_label: Label = $HpLabel
+@onready var _food_label: Label = $FoodLabel
 
 func _ready() -> void:
 	InputScheme.mode_changed.connect(_on_mode_changed)
@@ -23,6 +24,11 @@ func _process(_delta: float) -> void:
 		_hp_label.text = "HP %d / %d" % [ceili(body.health), ceili(body.max_health)]
 	else:
 		_hp_label.text = ""
+	var hub := GameState.player_colony
+	if hub and is_instance_valid(hub) and "food" in hub:
+		_food_label.text = "Food %.0f | Upkeep %.1f" % [hub.food, hub.get_upkeep()]
+	else:
+		_food_label.text = ""
 
 func _on_mode_changed(mode: int) -> void:
 	var labels := MOVE_LABELS if mode == InputScheme.Mode.PRIMARY else MARKER_LABELS

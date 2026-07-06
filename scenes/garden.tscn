@@ -1,10 +1,11 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/creatures/player_bug.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/creatures/rival_bug.tscn" id="2_rival"]
 [ext_resource type="PackedScene" path="res://scenes/colony/colony_hub.tscn" id="3_colony"]
 [ext_resource type="Script" path="res://scripts/core/garden.gd" id="4_garden"]
 [ext_resource type="PackedScene" path="res://scenes/colony/rival_nest.tscn" id="5_nest"]
+[ext_resource type="PackedScene" path="res://scenes/colony/resource_node.tscn" id="6_res"]
 
 [node name="Garden" type="Node2D"]
 script = ExtResource("4_garden")
@@ -33,3 +34,33 @@ innate_part_paths = PackedStringArray("res://resources/anatomy_parts/carapace_th
 [node name="RivalBug4" parent="." instance=ExtResource("2_rival")]
 position = Vector2(700, 300)
 innate_part_paths = PackedStringArray("res://resources/anatomy_parts/raptorial_forelimbs.tres")
+
+[node name="Caterpillars" parent="." instance=ExtResource("6_res")]
+position = Vector2(380, 130)
+resource_type = "caterpillar"
+preferred_move = 3
+capacity = 120.0
+
+[node name="LeafPile" parent="." instance=ExtResource("6_res")]
+position = Vector2(120, 560)
+resource_type = "leaf"
+preferred_move = 0
+capacity = 150.0
+
+[node name="AphidHerd" parent="." instance=ExtResource("6_res")]
+position = Vector2(520, 470)
+resource_type = "aphid"
+preferred_move = 1
+capacity = 100.0
+
+[node name="SeedCache" parent="." instance=ExtResource("6_res")]
+position = Vector2(620, 120)
+resource_type = "seed"
+preferred_move = 0
+capacity = 80.0
+
+[node name="NectarPool" parent="." instance=ExtResource("6_res")]
+position = Vector2(300, 700)
+resource_type = "nectar"
+preferred_move = 2
+capacity = 90.0

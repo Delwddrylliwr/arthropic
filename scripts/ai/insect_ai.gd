@@ -1,19 +1,28 @@
 class_name InsectAI
 extends Node
 
-enum State { IDLE, RECRUITED, COMBAT, REVERT }
+enum State { IDLE, RECRUITED, COMBAT, REVERT, FORAGE, DEPOSIT }
 
 const WANDER_RADIUS    := 80.0
 const WANDER_INTERVAL  := 3.0
 const ATTACK_RANGE     := 40.0
 const DETECT_RANGE     := 120.0
 const ATTACK_COOLDOWN  := 1.2
+const FORAGER_CASTE    := 2
+const FORAGE_SCAN_RANGE := 600.0
+const HARVEST_RANGE    := 30.0
+const HARVEST_INTERVAL := 1.0
+const CARRY_CAPACITY   := 8.0
 
 var _state: int = State.IDLE
 var _attack_timer: float = 0.0
 var _wander_target: Vector2 = Vector2.ZERO
 var _wander_timer: float = 0.0
 var _combat_target: CreatureBody = null
+var _forage_target: ResourceNode = null
+var _harvest_timer: float = 0.0
+var _carrying: float = 0.0
+var _colony_hub: ColonyHub = null
 
 var _body: CreatureBody = null
 var _move_set: MoveSet = null
@@ -34,9 +43,16 @@ func _physics_process(delta: float) -> void:
 		State.RECRUITED:  _tick_recruited(delta)
 		State.COMBAT:     _tick_combat(delta)
 		State.REVERT:     _tick_revert(delta)
+		State.FORAGE:     _tick_forage(delta)
+		State.DEPOSIT:    _tick_deposit(delta)
 
 func set_colony_origin(pos: Vector2) -> void:
 	_colony_origin = pos
+
+func set_colony_hub(hub: ColonyHub) -> void:
+	_colony_hub = hub
+	if hub:
+		_colony_origin = hub.get_center()
 
 func set_marker_radial(mr: MarkerRadial) -> void:
 	_marker_radial = mr
@@ -65,6 +81,7 @@ func _tick_idle(delta: float) -> void:
 	_move_toward(_wander_target, delta)
 	_check_for_marker()
 	_check_for_enemy()
+	_check_for_forage()
 
 func _tick_recruited(delta: float) -> void:
 	if not _marker_radial or not _marker_radial.has_caste_marker(_body.caste_id):
@@ -94,6 +111,56 @@ func _tick_revert(delta: float) -> void:
 	_move_toward(_colony_origin, delta)
 	if _body.global_position.distance_to(_colony_origin) < 20.0:
 		_state = State.IDLE
+
+func _tick_forage(delta: float) -> void:
+	if _forage_target == null or not is_instance_valid(_forage_target) or _forage_target.is_depleted():
+		_state = State.DEPOSIT if _carrying > 0.0 else State.IDLE
+		_forage_target = null
+		return
+	# Markers and enemies still outrank gathering.
+	_check_for_marker()
+	_check_for_enemy()
+	if _state != State.FORAGE:
+		return
+	var dist := _body.global_position.distance_to(_forage_target.global_position)
+	if dist > HARVEST_RANGE:
+		_move_toward(_forage_target.global_position, delta)
+		return
+	_body.velocity = Vector2.ZERO
+	_harvest_timer += delta
+	if _harvest_timer >= HARVEST_INTERVAL:
+		_harvest_timer = 0.0
+		var best := _body.anatomy.strongest_move()
+		if best < 0: best = CycleResolver.BITE
+		var power: float = 10.0 * _body.anatomy.get_buff(best)
+		_carrying += _forage_target.harvest(best, power)
+		if _carrying >= CARRY_CAPACITY:
+			_state = State.DEPOSIT
+
+func _tick_deposit(delta: float) -> void:
+	_move_toward(_colony_origin, delta)
+	if _body.global_position.distance_to(_colony_origin) < HARVEST_RANGE:
+		if _colony_hub:
+			_colony_hub.deposit_food(_carrying)
+		_carrying = 0.0
+		_state = State.IDLE
+
+func _check_for_forage() -> void:
+	if _body.caste_id != FORAGER_CASTE:
+		return
+	var best_node: ResourceNode = null
+	var best_dist := FORAGE_SCAN_RANGE
+	for node in get_tree().get_nodes_in_group("resource_nodes"):
+		var rn := node as ResourceNode
+		if rn == null or rn.is_depleted():
+			continue
+		var d := _body.global_position.distance_to(rn.global_position)
+		if d < best_dist:
+			best_dist = d
+			best_node = rn
+	if best_node:
+		_forage_target = best_node
+		_state = State.FORAGE
 
 func _check_for_marker() -> void:
 	if not _marker_radial:
