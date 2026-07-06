@@ -40,5 +40,5 @@ offset_left = 10.0
 offset_top = 710.0
 offset_right = 400.0
 offset_bottom = 740.0
-text = "KP6: cycle mode | Hold KP6: strategic view"
+text = "Tap TAB: Primary/Secondary | Hold TAB: strategic view"
 theme_override_font_sizes/font_size = 12

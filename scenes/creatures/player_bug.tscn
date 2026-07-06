@@ -6,7 +6,7 @@
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_t0dpk"]
 
 [sub_resource type="CircleShape2D" id="Shape_player"]
-radius = 50.0
+radius = 16.0
 
 [node name="PlayerBug" type="CharacterBody2D" unique_id=1386397961 groups=["colony_units", "player"]]
 script = ExtResource("1_body")

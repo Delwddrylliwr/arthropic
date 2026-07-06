@@ -7,7 +7,7 @@
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_0uixc"]
 
 [sub_resource type="CircleShape2D" id="Shape_rival"]
-radius = 50.0
+radius = 18.0
 
 [node name="RivalBug" type="CharacterBody2D" unique_id=1733100845 groups=["hostile_units"]]
 script = ExtResource("1_body")
