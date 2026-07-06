@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://dve601jkvvk2k"]
+
+[ext_resource type="Script" uid="uid://bjsx3vtkofq14" path="res://scripts/creature/creature_body.gd" id="1_body"]
+[ext_resource type="Script" uid="uid://kwnf18yokm1j" path="res://scripts/creature/move_set.gd" id="2_ms"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_t0dpk"]
+
+[sub_resource type="CircleShape2D" id="Shape_player"]
+radius = 50.0
+
+[node name="PlayerBug" type="CharacterBody2D" unique_id=1386397961 groups=["colony_units", "player"]]
+script = ExtResource("1_body")
+speed = 120.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=956889396]
+material = SubResource("CanvasItemMaterial_t0dpk")
+use_parent_material = true
+shape = SubResource("Shape_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1069132490]
+
+[node name="MoveSet" type="Node" parent="." unique_id=180937042]
+script = ExtResource("2_ms")

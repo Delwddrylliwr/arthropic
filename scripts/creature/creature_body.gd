@@ -1,0 +1,90 @@
+class_name CreatureBody
+extends CharacterBody2D
+
+signal damaged(amount: float, source: String)
+signal healed(amount: float)
+signal died()
+
+@export var max_health: float = 100.0
+@export var speed: float = 100.0
+@export var caste_id: int = -1
+
+var health: float
+var anatomy: AnatomyParts = AnatomyParts.new()
+var _current_action: int = -1
+var _stagger_timer: float = 0.0
+var _stagger_pinned: bool = false
+var _poison_ticks: int = 0
+var _poison_power: float = 0.0
+var _poison_interval: float = 1.0
+var _poison_timer: float = 0.0
+
+@onready var move_set: MoveSet = $MoveSet if has_node("MoveSet") else null
+
+func _ready() -> void:
+	health = max_health
+	if move_set:
+		move_set.anatomy = anatomy
+
+func _physics_process(delta: float) -> void:
+	_tick_stagger(delta)
+	_tick_poison(delta)
+	if not is_staggered():
+		move_and_slide()
+
+func take_damage(amount: float, source: String = "") -> void:
+	health -= amount
+	emit_signal("damaged", amount, source)
+	if health <= 0.0:
+		health = 0.0
+		emit_signal("died")
+		_on_death()
+
+func heal(amount: float) -> void:
+	var cap := max_health * 0.4
+	var actual := minf(amount, minf(cap, max_health - health))
+	health += actual
+	if actual > 0.0:
+		emit_signal("healed", actual)
+
+func apply_stagger(duration: float, pinned: bool) -> void:
+	_stagger_timer = duration
+	_stagger_pinned = pinned
+	velocity = Vector2.ZERO
+
+func apply_poison(power: float, ticks: int, interval: float) -> void:
+	_poison_power    = power
+	_poison_ticks    = ticks
+	_poison_interval = interval
+	_poison_timer    = 0.0
+
+func is_staggered() -> bool:
+	return _stagger_timer > 0.0
+
+func is_pinned() -> bool:
+	return _stagger_pinned and is_staggered()
+
+func get_current_action() -> int:
+	return _current_action
+
+func set_current_action(action: int) -> void:
+	_current_action = action
+
+func _tick_stagger(delta: float) -> void:
+	if _stagger_timer > 0.0:
+		_stagger_timer -= delta
+		if _stagger_timer <= 0.0:
+			_stagger_timer  = 0.0
+			_stagger_pinned = false
+
+func _tick_poison(delta: float) -> void:
+	if _poison_ticks <= 0:
+		return
+	_poison_timer += delta
+	if _poison_timer >= _poison_interval:
+		_poison_timer -= _poison_interval
+		take_damage(_poison_power, "sting")
+		_poison_ticks -= 1
+
+func _on_death() -> void:
+	queue_free()

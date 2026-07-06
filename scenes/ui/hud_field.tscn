@@ -1,0 +1,44 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="HudField" type="CanvasLayer" groups=["hud_field"]]
+layer = 10
+
+[node name="MoveBar" type="HBoxContainer" parent="."]
+offset_left = 10.0
+offset_top = 650.0
+offset_right = 1270.0
+offset_bottom = 710.0
+theme_override_constants/separation = 8
+
+[node name="Slot0" type="Label" parent="MoveBar"]
+size_flags_horizontal = 3
+text = "[1] Bite"
+theme_override_font_sizes/font_size = 16
+
+[node name="Slot1" type="Label" parent="MoveBar"]
+size_flags_horizontal = 3
+text = "[2] Grapple"
+theme_override_font_sizes/font_size = 16
+
+[node name="Slot2" type="Label" parent="MoveBar"]
+size_flags_horizontal = 3
+text = "[3] Fly"
+theme_override_font_sizes/font_size = 16
+
+[node name="Slot3" type="Label" parent="MoveBar"]
+size_flags_horizontal = 3
+text = "[4] Sting"
+theme_override_font_sizes/font_size = 16
+
+[node name="Slot4" type="Label" parent="MoveBar"]
+size_flags_horizontal = 3
+text = "[5] Curl"
+theme_override_font_sizes/font_size = 16
+
+[node name="ModeLabel" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 710.0
+offset_right = 400.0
+offset_bottom = 740.0
+text = "KP6: cycle mode | Hold KP6: strategic view"
+theme_override_font_sizes/font_size = 12

@@ -1,0 +1,25 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/creature/creature_body.gd" id="1_body"]
+[ext_resource type="Script" path="res://scripts/creature/move_set.gd" id="2_ms"]
+[ext_resource type="Script" path="res://scripts/ai/insect_ai.gd" id="3_ai"]
+
+[sub_resource type="CircleShape2D" id="Shape_worker"]
+radius = 12.0
+
+[node name="CasteWorker" type="CharacterBody2D" groups=["colony_units"]]
+script = ExtResource("1_body")
+max_health = 60.0
+speed = 100.0
+caste_id = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Shape_worker")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="MoveSet" type="Node" parent="."]
+script = ExtResource("2_ms")
+
+[node name="InsectAI" type="Node" parent="."]
+script = ExtResource("3_ai")

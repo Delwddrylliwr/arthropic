@@ -1,0 +1,114 @@
+[gd_scene load_steps=1 format=3]
+
+[node name="HudStrategic" type="CanvasLayer" groups=["hud_strategic"]]
+layer = 10
+visible = false
+
+[node name="Panel" type="PanelContainer" parent="."]
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 620.0
+offset_bottom = 700.0
+
+[node name="VBox" type="VBoxContainer" parent="Panel"]
+
+[node name="Title" type="Label" parent="Panel/VBox"]
+text = "STRATEGIC — CASTE ANATOMY CONFIG"
+theme_override_font_sizes/font_size = 14
+
+[node name="SubTitle" type="Label" parent="Panel/VBox"]
+text = "[1-4] Select caste  |  [5] Cycle anatomy part  |  Hold TAB: return to combat"
+theme_override_font_sizes/font_size = 11
+
+[node name="CasteGrid" type="GridContainer" parent="Panel/VBox"]
+columns = 5
+
+[node name="RowHeader" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "Slot"
+
+[node name="Caste0Header" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "[1] Worker"
+
+[node name="Caste1Header" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "[2] Soldier"
+
+[node name="Caste2Header" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "[3] Forager"
+
+[node name="Caste3Header" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "[4] Guard"
+
+[node name="BiteRow" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "Bite"
+
+[node name="BiteC0" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="BiteC1" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="BiteC2" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="BiteC3" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="GrappleRow" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "Grapple"
+
+[node name="GrappleC0" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="GrappleC1" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="GrappleC2" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="GrappleC3" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="FlyRow" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "Fly"
+
+[node name="FlyC0" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="FlyC1" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="FlyC2" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="FlyC3" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="StingRow" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "Sting"
+
+[node name="StingC0" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="StingC1" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="StingC2" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="StingC3" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="CurlRow" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "Curl"
+
+[node name="CurlC0" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="CurlC1" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="CurlC2" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"
+
+[node name="CurlC3" type="Label" parent="Panel/VBox/CasteGrid"]
+text = "—"

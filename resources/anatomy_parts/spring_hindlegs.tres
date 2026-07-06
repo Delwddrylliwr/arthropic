@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="AnatomyPartResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/creature/anatomy_part_resource.gd" id="1_apr"]
+
+[resource]
+script = ExtResource("1_apr")
+display_name = "Spring-Loaded Hindlegs"
+move_slot = 2
+buff_value = 1.0
+description = "Coiled hindleg springs. Fly becomes a burst gap-close leap instead of an escape. Same move slot, different tactical texture."

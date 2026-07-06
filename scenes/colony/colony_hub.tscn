@@ -1,0 +1,25 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/colony/colony_hub.gd" id="1_hub"]
+[ext_resource type="Script" path="res://scripts/colony/caste_sim.gd" id="2_sim"]
+[ext_resource type="Script" path="res://scripts/colony/recruitment.gd" id="3_recruit"]
+[ext_resource type="Script" path="res://scripts/colony/territory.gd" id="4_terr"]
+[ext_resource type="Script" path="res://scripts/colony/rally_points.gd" id="5_rally"]
+
+[node name="ColonyHub" type="Node2D"]
+script = ExtResource("1_hub")
+colony_name = "Player Colony"
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+
+[node name="CasteSim" type="Node" parent="."]
+script = ExtResource("2_sim")
+
+[node name="Recruitment" type="Node" parent="."]
+script = ExtResource("3_recruit")
+
+[node name="Territory" type="Node" parent="."]
+script = ExtResource("4_terr")
+
+[node name="RallyPoints" type="Node" parent="."]
+script = ExtResource("5_rally")

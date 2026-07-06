@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://c0x4j0ltkpyt1"]
+
+[ext_resource type="Script" uid="uid://bjsx3vtkofq14" path="res://scripts/creature/creature_body.gd" id="1_body"]
+[ext_resource type="Script" uid="uid://kwnf18yokm1j" path="res://scripts/creature/move_set.gd" id="2_ms"]
+[ext_resource type="Script" uid="uid://5u74dkjf1ok4" path="res://scripts/ai/predator_ai.gd" id="3_ai"]
+
+[sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_0uixc"]
+
+[sub_resource type="CircleShape2D" id="Shape_rival"]
+radius = 50.0
+
+[node name="RivalBug" type="CharacterBody2D" unique_id=1733100845 groups=["hostile_units"]]
+script = ExtResource("1_body")
+max_health = 80.0
+speed = 90.0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=433351477]
+material = SubResource("CanvasItemMaterial_0uixc")
+use_parent_material = true
+shape = SubResource("Shape_rival")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=116036683]
+
+[node name="MoveSet" type="Node" parent="." unique_id=1149593017]
+script = ExtResource("2_ms")
+
+[node name="PredatorAI" type="Node" parent="." unique_id=931027601]
+script = ExtResource("3_ai")
