@@ -11,6 +11,14 @@ extends Node2D
 func _ready() -> void:
 	add_to_group("colony_hubs")
 	GameState.player_colony = self
+	queue_redraw()
+
+func _draw() -> void:
+	# Faint ring showing where distance-decay reversion maxes out.
+	draw_arc(Vector2.ZERO, Recruitment.MAX_RANGE, 0.0, TAU, 64, Palette.NEST_RING, 6.0)
+	draw_circle(Vector2.ZERO, 42.0, Palette.NEST_MOUND)
+	draw_circle(Vector2.ZERO, 30.0, Palette.NEST_MOUND.lightened(0.15))
+	draw_circle(Vector2(0, 6), 10.0, Palette.OUTLINE)
 
 func get_center() -> Vector2:
 	return global_position

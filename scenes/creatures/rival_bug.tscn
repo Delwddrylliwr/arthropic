@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjsx3vtkofq14" path="res://scripts/creature/creature_body.gd" id="1_body"]
 [ext_resource type="Script" uid="uid://kwnf18yokm1j" path="res://scripts/creature/move_set.gd" id="2_ms"]
 [ext_resource type="Script" uid="uid://5u74dkjf1ok4" path="res://scripts/ai/predator_ai.gd" id="3_ai"]
+[ext_resource type="Script" path="res://scripts/creature/creature_visual.gd" id="4_vis"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_0uixc"]
 
@@ -19,7 +20,10 @@ material = SubResource("CanvasItemMaterial_0uixc")
 use_parent_material = true
 shape = SubResource("Shape_rival")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=116036683]
+[node name="Visual" type="Node2D" parent="." unique_id=116036683]
+script = ExtResource("4_vis")
+body_color = Color(0.85, 0.25, 0.75, 1)
+radius = 18.0
 
 [node name="MoveSet" type="Node" parent="." unique_id=1149593017]
 script = ExtResource("2_ms")

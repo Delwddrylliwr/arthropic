@@ -1,8 +1,9 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/creature/creature_body.gd" id="1_body"]
 [ext_resource type="Script" path="res://scripts/creature/move_set.gd" id="2_ms"]
 [ext_resource type="Script" path="res://scripts/ai/insect_ai.gd" id="3_ai"]
+[ext_resource type="Script" path="res://scripts/creature/creature_visual.gd" id="4_vis"]
 
 [sub_resource type="CircleShape2D" id="Shape_worker"]
 radius = 12.0
@@ -16,7 +17,10 @@ caste_id = 0
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("Shape_worker")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Visual" type="Node2D" parent="."]
+script = ExtResource("4_vis")
+body_color = Color(0.9, 0.68, 0.2, 1)
+radius = 12.0
 
 [node name="MoveSet" type="Node" parent="."]
 script = ExtResource("2_ms")

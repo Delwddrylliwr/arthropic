@@ -18,6 +18,7 @@ var _poison_ticks: int = 0
 var _poison_power: float = 0.0
 var _poison_interval: float = 1.0
 var _poison_timer: float = 0.0
+var _action_flash: float = 0.0
 
 @onready var move_set: MoveSet = $MoveSet if has_node("MoveSet") else null
 
@@ -29,6 +30,7 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	_tick_stagger(delta)
 	_tick_poison(delta)
+	_action_flash = maxf(0.0, _action_flash - delta)
 	if not is_staggered():
 		move_and_slide()
 
@@ -64,11 +66,18 @@ func is_staggered() -> bool:
 func is_pinned() -> bool:
 	return _stagger_pinned and is_staggered()
 
+func is_poisoned() -> bool:
+	return _poison_ticks > 0
+
+func get_action_flash() -> float:
+	return _action_flash
+
 func get_current_action() -> int:
 	return _current_action
 
 func set_current_action(action: int) -> void:
 	_current_action = action
+	_action_flash = 1.0
 
 func _tick_stagger(delta: float) -> void:
 	if _stagger_timer > 0.0:

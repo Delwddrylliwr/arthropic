@@ -12,6 +12,7 @@ var _trail_active: bool = false
 var _trail_points: PackedVector2Array = PackedVector2Array()
 
 var _player_ref: Node2D = null
+var _trail_line: Line2D = null
 
 func _ready() -> void:
 	InputScheme.slot_pressed.connect(_on_slot_pressed)
@@ -24,6 +25,17 @@ func _process(_delta: float) -> void:
 		var pos := _player_ref.global_position
 		if _trail_points.is_empty() or pos.distance_to(_trail_points[-1]) > 8.0:
 			_trail_points.append(pos)
+			_get_trail_line().points = _trail_points
+
+func _get_trail_line() -> Line2D:
+	if _trail_line == null or not is_instance_valid(_trail_line):
+		_trail_line = Line2D.new()
+		_trail_line.name = "TrailPheromone"
+		_trail_line.width = 6.0
+		_trail_line.default_color = Palette.TRAIL
+		_trail_line.z_index = -5
+		get_tree().current_scene.add_child(_trail_line)
+	return _trail_line
 
 func _on_slot_pressed(slot: int) -> void:
 	if InputScheme.phase != InputScheme.Phase.COMBAT:
@@ -52,6 +64,8 @@ func toggle_trail() -> void:
 	_trail_active = not _trail_active
 	if not _trail_active:
 		_trail_points.clear()
+		if _trail_line and is_instance_valid(_trail_line):
+			_trail_line.clear_points()
 	emit_signal("trail_toggled", _trail_active)
 
 func get_trail_points() -> PackedVector2Array:
@@ -73,4 +87,9 @@ func _make_marker_node(caste_id: int, pos: Vector2) -> Node2D:
 	node.global_position = pos
 	node.add_to_group("caste_markers")
 	node.set_meta("caste_id", caste_id)
+	var visual := MarkerVisual.new()
+	visual.style = MarkerVisual.Style.TACTICAL_RING
+	visual.caste_color = Palette.caste_color(caste_id)
+	visual.radius = RECRUIT_RADIUS
+	node.add_child(visual)
 	return node

@@ -1,10 +1,12 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/creatures/player_bug.tscn" id="1_player"]
 [ext_resource type="PackedScene" path="res://scenes/creatures/rival_bug.tscn" id="2_rival"]
 [ext_resource type="PackedScene" path="res://scenes/colony/colony_hub.tscn" id="3_colony"]
+[ext_resource type="Script" path="res://scripts/core/garden.gd" id="4_garden"]
 
 [node name="Garden" type="Node2D"]
+script = ExtResource("4_garden")
 
 [node name="PlayerBug" parent="." instance=ExtResource("1_player")]
 position = Vector2(400, 300)
