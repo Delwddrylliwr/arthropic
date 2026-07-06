@@ -4,11 +4,13 @@ const CAMERA_FOLLOW_RATE := 8.0
 const PLAYER_ATTACK_RANGE := 90.0
 
 @onready var _debug_label:    Label        = $DebugOverlay/DebugLabel
+@onready var _game_over_label: Label       = $DebugOverlay/GameOverLabel
 @onready var _marker_radial:  MarkerRadial = $MarkerRadial
 @onready var _camera:         Camera2D     = $Camera2D
 @onready var _anatomy_config: AnatomyConfig = $AnatomyConfig
 
 var _colony_hub: ColonyHub = null
+var _game_over := false
 
 func _ready() -> void:
 	InputScheme.phase_changed.connect(_on_state_changed)
@@ -26,8 +28,13 @@ func _wire_scene() -> void:
 		GameState.possess(player)
 		_marker_radial.set_player_ref(player)
 		player.damaged.connect(_on_player_damaged)
+		player.died.connect(_end_game.bind(false))
 		_camera.global_position = player.global_position
 		_camera.zoom = Vector2.ONE
+
+	for node in get_tree().get_nodes_in_group("hostile_units"):
+		if node is CreatureBody:
+			(node as CreatureBody).died.connect(_on_hostile_died)
 
 	_colony_hub = get_tree().get_first_node_in_group("colony_hubs") as ColonyHub
 	if _colony_hub:
@@ -67,11 +74,39 @@ func _on_state_changed(_v: int) -> void:
 	_refresh_label()
 
 func _on_slot_pressed(slot: int) -> void:
+	if _game_over:
+		_restart()
+		return
 	if InputScheme.phase == InputScheme.Phase.COMBAT and InputScheme.mode == InputScheme.Mode.PRIMARY:
 		var body := GameState.possessed_body as CreatureBody
 		if body and body.move_set:
 			body.move_set.execute(slot, _nearest_hostile(body))
 	_debug_label.text = InputScheme.get_state_name() + "\nSlot %d" % slot
+
+func _on_hostile_died() -> void:
+	# The dying body leaves its group on free; check after that settles.
+	_check_victory.call_deferred()
+
+func _check_victory() -> void:
+	if _game_over:
+		return
+	for node in get_tree().get_nodes_in_group("hostile_units"):
+		if node is CreatureBody and not node.is_queued_for_deletion():
+			return
+	_end_game(true)
+
+func _end_game(won: bool) -> void:
+	if _game_over:
+		return
+	_game_over = true
+	_game_over_label.text = ("VICTORY — the garden is yours\n" if won
+			else "DEFEAT — your essence scatters\n") + "press any slot key to restart"
+	_game_over_label.show()
+
+func _restart() -> void:
+	InputScheme.reset()
+	GameState.reset()
+	get_tree().reload_current_scene()
 
 func _on_player_damaged(_amount: float, _source: String) -> void:
 	if InputScheme.phase == InputScheme.Phase.STRATEGIC:

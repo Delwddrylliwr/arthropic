@@ -51,6 +51,17 @@ func _on_cycle_hold() -> void:
 	emit_signal("phase_changed", phase)
 	emit_signal("mode_changed", mode)
 
+# Full reset for scene reloads: autoloads survive them, so stale
+# phase/mode/hold state must not leak into the fresh run.
+func reset() -> void:
+	phase = Phase.COMBAT
+	mode  = Mode.PRIMARY
+	_cycle_pressed = false
+	_cycle_fired   = false
+	_hold_timer    = 0.0
+	emit_signal("phase_changed", phase)
+	emit_signal("mode_changed", mode)
+
 func force_phase(new_phase: int) -> void:
 	if phase != new_phase:
 		phase = new_phase
