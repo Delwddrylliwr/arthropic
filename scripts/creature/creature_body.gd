@@ -4,6 +4,7 @@ extends CharacterBody2D
 signal damaged(amount: float, source: String)
 signal healed(amount: float)
 signal died()
+signal telegraph_started(move: int)
 
 @export var max_health: float = 100.0
 @export var speed: float = 100.0
@@ -23,6 +24,9 @@ var _poison_power: float = 0.0
 var _poison_interval: float = 1.0
 var _poison_timer: float = 0.0
 var _action_flash: float = 0.0
+var _telegraph_move: int = -1
+var _telegraph_timer: float = 0.0
+var is_channeling: bool = false
 
 @onready var move_set: MoveSet = $MoveSet if has_node("MoveSet") else null
 
@@ -40,6 +44,10 @@ func _physics_process(delta: float) -> void:
 	_tick_stagger(delta)
 	_tick_poison(delta)
 	_action_flash = maxf(0.0, _action_flash - delta)
+	if _telegraph_timer > 0.0:
+		_telegraph_timer -= delta
+		if _telegraph_timer <= 0.0:
+			_telegraph_move = -1
 	if not is_staggered():
 		move_and_slide()
 
@@ -73,6 +81,24 @@ func apply_stagger(duration: float, pinned: bool) -> void:
 	_stagger_timer = duration
 	_stagger_pinned = pinned
 	velocity = Vector2.ZERO
+	cancel_telegraph()
+
+# Windup before an AI strike. The tell the player reads to pick a counter;
+# staggering (or a correct counter, via MoveSet) cancels it.
+func begin_telegraph(move: int, duration: float) -> void:
+	_telegraph_move = move
+	_telegraph_timer = duration
+	emit_signal("telegraph_started", move)
+
+func cancel_telegraph() -> void:
+	_telegraph_move = -1
+	_telegraph_timer = 0.0
+
+func is_telegraphing() -> bool:
+	return _telegraph_move >= 0 and _telegraph_timer > 0.0
+
+func get_telegraph_move() -> int:
+	return _telegraph_move
 
 func apply_poison(power: float, ticks: int, interval: float) -> void:
 	_poison_power    = power

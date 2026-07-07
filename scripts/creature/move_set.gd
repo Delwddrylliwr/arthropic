@@ -27,7 +27,13 @@ func execute(slot: int, target: CreatureBody = null) -> void:
 	var counter := false
 	var chain   := false
 
-	if target and CycleResolver.overcomes(slot, target.get_current_action()):
+	# Countering a live telegraph both punishes and interrupts the windup;
+	# otherwise fall back to countering the last action. Never both.
+	if target and target.is_telegraphing() and CycleResolver.overcomes(slot, target.get_telegraph_move()):
+		power   *= COUNTER_MULT
+		counter  = true
+		target.cancel_telegraph()
+	elif target and CycleResolver.overcomes(slot, target.get_current_action()):
 		power   *= COUNTER_MULT
 		counter  = true
 

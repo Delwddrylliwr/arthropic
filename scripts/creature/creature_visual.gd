@@ -40,6 +40,16 @@ func _draw() -> void:
 		draw_arc(Vector2.ZERO, radius + 4.0, -PI / 2.0 - PI * frac,
 				-PI / 2.0 + PI * frac, 16, Palette.HEALTH_ARC, 2.5)
 
+	# Telegraph tell: fast-pulsing ring + glyph dot in the incoming move's
+	# color, so the player can pick the counter before the strike lands.
+	if _body.is_telegraphing():
+		var move: int = _body.get_telegraph_move()
+		if move >= 0 and move < Palette.MOVE_COLORS.size():
+			var tell: Color = Palette.MOVE_COLORS[move]
+			tell.a = 0.4 + 0.6 * (0.5 + 0.5 * sin(_time * 16.0))
+			draw_arc(Vector2.ZERO, radius + 6.0, 0.0, TAU, 24, tell, 3.5)
+			draw_circle(Vector2(0, -radius - 12.0), 5.0, tell)
+
 	if _body.is_staggered():
 		draw_circle(Vector2.ZERO, radius, Palette.STAGGER_WASH)
 	if _body.is_pinned():

@@ -6,11 +6,14 @@ const PATROL_INTERVAL := 5.0
 const DETECT_RANGE    := 150.0
 const ATTACK_RANGE    :=  40.0
 const ATTACK_COOLDOWN := 1.2
+const TELEGRAPH_DURATION := 0.8
 
 enum State { PATROL, CHASE, ATTACK }
 
 var _state: int = State.PATROL
 var _attack_timer: float = 0.0
+var _pending_move: int = -1
+var _windup_timer: float = 0.0
 var _patrol_origin: Vector2 = Vector2.ZERO
 var _patrol_target: Vector2 = Vector2.ZERO
 var _patrol_timer: float = 0.0
@@ -56,11 +59,28 @@ func _tick_attack(delta: float) -> void:
 		_state = State.PATROL
 		return
 	_body.velocity = Vector2.ZERO
-	if _move_set and _attack_timer <= 0.0:
-		_attack_timer = ATTACK_COOLDOWN
+	if _pending_move >= 0:
+		# Mid-windup. A cancelled telegraph (stagger or a correct counter)
+		# forfeits the strike but still pays the cooldown.
+		if not _body.is_telegraphing():
+			_pending_move = -1
+			_attack_timer = ATTACK_COOLDOWN
+			return
+		_windup_timer -= delta
+		if _windup_timer <= 0.0:
+			var move := _pending_move
+			_pending_move = -1
+			_body.cancel_telegraph()
+			_attack_timer = ATTACK_COOLDOWN
+			_move_set.execute(move, _target)
+	elif _move_set and _attack_timer <= 0.0:
 		var best := _body.anatomy.strongest_move()
 		if best < 0: best = CycleResolver.BITE
-		_move_set.execute(best, _target)
+		_pending_move = best
+		_windup_timer = TELEGRAPH_DURATION
+		# Runs slightly longer than the windup so it can't expire a frame
+		# early and read as an interrupt.
+		_body.begin_telegraph(best, TELEGRAPH_DURATION + 0.2)
 	if _body.global_position.distance_to(_target.global_position) > ATTACK_RANGE:
 		_state = State.CHASE
 

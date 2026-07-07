@@ -8,6 +8,7 @@ const WANDER_INTERVAL  := 3.0
 const ATTACK_RANGE     := 40.0
 const DETECT_RANGE     := 120.0
 const ATTACK_COOLDOWN  := 1.2
+const TELEGRAPH_DURATION := 0.8
 const FORAGER_CASTE    := 2
 const FORAGE_SCAN_RANGE := 600.0
 const HARVEST_RANGE    := 30.0
@@ -16,6 +17,8 @@ const CARRY_CAPACITY   := 8.0
 
 var _state: int = State.IDLE
 var _attack_timer: float = 0.0
+var _pending_move: int = -1
+var _windup_timer: float = 0.0
 var _wander_target: Vector2 = Vector2.ZERO
 var _wander_timer: float = 0.0
 var _combat_target: CreatureBody = null
@@ -99,13 +102,30 @@ func _tick_combat(delta: float) -> void:
 	var dist := _body.global_position.distance_to(_combat_target.global_position)
 	if dist > ATTACK_RANGE:
 		_move_toward(_combat_target.global_position, delta)
-	else:
-		_body.velocity = Vector2.ZERO
-		if _move_set and _attack_timer <= 0.0:
+		return
+	_body.velocity = Vector2.ZERO
+	if _pending_move >= 0:
+		# Mid-windup. A cancelled telegraph (stagger or a correct counter)
+		# forfeits the strike but still pays the cooldown.
+		if not _body.is_telegraphing():
+			_pending_move = -1
 			_attack_timer = ATTACK_COOLDOWN
-			var best := _body.anatomy.strongest_move()
-			if best < 0: best = CycleResolver.BITE
-			_move_set.execute(best, _combat_target)
+			return
+		_windup_timer -= delta
+		if _windup_timer <= 0.0:
+			var move := _pending_move
+			_pending_move = -1
+			_body.cancel_telegraph()
+			_attack_timer = ATTACK_COOLDOWN
+			_move_set.execute(move, _combat_target)
+	elif _move_set and _attack_timer <= 0.0:
+		var best := _body.anatomy.strongest_move()
+		if best < 0: best = CycleResolver.BITE
+		_pending_move = best
+		_windup_timer = TELEGRAPH_DURATION
+		# Body telegraph runs slightly longer than the windup so it can't
+		# expire a frame early and read as an interrupt.
+		_body.begin_telegraph(best, TELEGRAPH_DURATION + 0.2)
 
 func _tick_revert(delta: float) -> void:
 	_move_toward(_colony_origin, delta)
