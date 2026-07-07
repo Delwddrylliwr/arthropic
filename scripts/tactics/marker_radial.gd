@@ -12,6 +12,8 @@ var _trail_active: bool = false
 var _trail_points: PackedVector2Array = PackedVector2Array()
 
 var _player_ref: Node2D = null
+var _cursor_ref: DepositCursor = null
+var _field_ref: PheromoneField = null
 
 func _ready() -> void:
 	InputScheme.slot_pressed.connect(_on_slot_pressed)
@@ -19,11 +21,19 @@ func _ready() -> void:
 func set_player_ref(body: Node2D) -> void:
 	_player_ref = body
 
+func set_cursor_ref(cursor: DepositCursor) -> void:
+	_cursor_ref = cursor
+
+func set_field_ref(field: PheromoneField) -> void:
+	_field_ref = field
+
 func _process(_delta: float) -> void:
 	if _trail_active and _player_ref:
 		var pos := _player_ref.global_position
 		if _trail_points.is_empty() or pos.distance_to(_trail_points[-1]) > 8.0:
 			_trail_points.append(pos)
+			if _field_ref:
+				_field_ref.deposit(pos, 0.6, PheromoneField.Kind.TRAIL)
 
 func _on_slot_pressed(slot: int) -> void:
 	if InputScheme.phase != InputScheme.Phase.COMBAT:
@@ -36,9 +46,13 @@ func _on_slot_pressed(slot: int) -> void:
 		toggle_trail()
 
 func drop_caste_marker(caste_id: int) -> void:
-	if not _player_ref:
+	var pos: Vector2
+	if _cursor_ref and is_instance_valid(_cursor_ref):
+		pos = _cursor_ref.get_deposit_position()
+	elif _player_ref:
+		pos = _player_ref.global_position
+	else:
 		return
-	var pos := _player_ref.global_position
 	var existing = _caste_markers.get(caste_id)
 	if existing and is_instance_valid(existing):
 		existing.global_position = pos

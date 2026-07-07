@@ -65,3 +65,13 @@ func get_state_name() -> String:
 	var p := "COMBAT"    if phase == Phase.COMBAT    else "STRATEGIC"
 	var m := "PRIMARY"   if mode  == Mode.PRIMARY    else "SECONDARY"
 	return "%s / %s" % [p, m]
+
+# SECONDARY mode in either phase is a pheromone-deposit mode (cursor active).
+func is_deposit_mode() -> bool:
+	return mode == Mode.SECONDARY
+
+# Time slows in every state except the moment-to-moment action state
+# (COMBAT / PRIMARY). This covers both pheromone modes and the strategic
+# hive-configuration screen (STRATEGIC / PRIMARY).
+func is_slow_mode() -> bool:
+	return not (phase == Phase.COMBAT and mode == Mode.PRIMARY)

@@ -17,3 +17,6 @@ func get_center() -> Vector2:
 
 func get_caste_sim() -> CasteSim:
 	return _caste_sim
+
+func get_rally_points() -> RallyPoints:
+	return _rally_points

@@ -17,7 +17,9 @@ text = "STRATEGIC — CASTE ANATOMY CONFIG"
 theme_override_font_sizes/font_size = 14
 
 [node name="SubTitle" type="Label" parent="Panel/VBox"]
-text = "[1-4] Select caste  |  [5] Cycle anatomy part  |  Hold TAB: return to combat"
+text = "PRIMARY: [1-4] Select caste  |  [5] Cycle anatomy part
+SECONDARY: WASD floats cursor from hive  |  [1-4] drop rally pheromone  |  [5] cycle rove width
+Hold TAB: return to combat"
 theme_override_font_sizes/font_size = 11
 
 [node name="CasteGrid" type="GridContainer" parent="Panel/VBox"]

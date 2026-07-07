@@ -38,7 +38,16 @@ theme_override_font_sizes/font_size = 16
 [node name="ModeLabel" type="Label" parent="."]
 offset_left = 10.0
 offset_top = 710.0
-offset_right = 400.0
+offset_right = 900.0
 offset_bottom = 740.0
-text = "KP6: cycle mode | Hold KP6: strategic view"
+text = "TAB: cycle mode (SECONDARY = pheromones) | Hold TAB: strategic view | SECONDARY: WASD floats cursor, 1-4 drop caste pheromone, 5 toggle player trail"
 theme_override_font_sizes/font_size = 12
+
+[node name="SlowLabel" type="Label" parent="."]
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 300.0
+offset_bottom = 34.0
+text = ""
+theme_override_colors/font_color = Color(0.6, 0.85, 1, 1)
+theme_override_font_sizes/font_size = 14
