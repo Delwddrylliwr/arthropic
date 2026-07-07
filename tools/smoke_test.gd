@@ -72,6 +72,55 @@ func _run() -> void:
 		hub.deposit_food(5.0)
 		_check(hub.food == before + 5.0, "deposit_food did not raise food")
 
+	# Stretch A: telegraph lifecycle + counter-interrupt.
+	var rival: CreatureBody = null
+	for node in get_nodes_in_group("hostile_units"):
+		if node is CreatureBody:
+			rival = node
+			break
+	if rival and player:
+		rival.begin_telegraph(CycleResolver.GRAPPLE, 2.0)
+		_check(rival.is_telegraphing(), "begin_telegraph did not register")
+		_check(rival.get_telegraph_move() == CycleResolver.GRAPPLE,
+			"telegraph move mismatch")
+		# Bite overcomes Grapple: countering must interrupt the windup.
+		player.move_set.execute(CycleResolver.BITE, rival)
+		_check(not rival.is_telegraphing(), "correct counter did not interrupt telegraph")
+		# Stagger must also cancel a telegraph.
+		rival.begin_telegraph(CycleResolver.STING, 2.0)
+		rival.apply_stagger(0.5, false)
+		_check(not rival.is_telegraphing(), "stagger did not cancel telegraph")
+
+	# Stretch B: chord detection.
+	var chords_seen: Array = []
+	InputScheme.chord_pressed.connect(func(slots: Array) -> void: chords_seen.append(slots))
+	var now := Time.get_ticks_msec() / 1000.0
+	InputScheme._held_slots = {0: now, 3: now}
+	InputScheme._check_chord()
+	_check(chords_seen == [[0, 3]], "Bite+Sting chord did not fire (got %s)" % [chords_seen])
+	InputScheme._held_slots.clear()
+	InputScheme._last_chord_fired = []
+
+	# Stretch B: library unlock gating.
+	var slot0_names: Array = AnatomyPartLib.get_parts_for_slot(0).map(
+		func(p: AnatomyPartResource) -> String: return p.display_name)
+	_check(not "Mandibles" in slot0_names,
+		"Mandibles should start locked (got %s)" % [slot0_names])
+	var mandibles := load("res://resources/anatomy_parts/mandibles.tres") as AnatomyPartResource
+	AnatomyPartLib.unlock(mandibles)
+	slot0_names = AnatomyPartLib.get_parts_for_slot(0).map(
+		func(p: AnatomyPartResource) -> String: return p.display_name)
+	_check("Mandibles" in slot0_names, "unlock() did not surface Mandibles")
+
+	# Stretch B: tactical slow-mo.
+	InputScheme.force_phase(InputScheme.Phase.COMBAT)
+	InputScheme._on_cycle_tap()  # -> COMBAT/SECONDARY
+	_check(is_equal_approx(Engine.time_scale, 0.5),
+		"tactical mode should slow time to 0.5 (got %f)" % Engine.time_scale)
+	InputScheme.reset()
+	_check(is_equal_approx(Engine.time_scale, 1.0),
+		"reset should restore time scale (got %f)" % Engine.time_scale)
+
 	if _failures.is_empty():
 		print("SMOKE TEST PASSED")
 		quit(0)

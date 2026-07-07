@@ -57,6 +57,9 @@ func _tick_chase(delta: float) -> void:
 func _tick_attack(delta: float) -> void:
 	if not _target or not is_instance_valid(_target):
 		_state = State.PATROL
+		_pending_move = -1
+		if _body:
+			_body.cancel_telegraph()
 		return
 	_body.velocity = Vector2.ZERO
 	if _pending_move >= 0:

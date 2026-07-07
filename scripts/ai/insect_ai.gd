@@ -73,6 +73,12 @@ func _home_position() -> Vector2:
 func order_revert() -> void:
 	_state = State.REVERT
 	_combat_target = null
+	_clear_windup()
+
+func _clear_windup() -> void:
+	_pending_move = -1
+	if _body:
+		_body.cancel_telegraph()
 
 func _tick_idle(delta: float) -> void:
 	_wander_timer += delta
@@ -98,6 +104,7 @@ func _tick_combat(delta: float) -> void:
 	if not _combat_target or not is_instance_valid(_combat_target):
 		_state = State.IDLE
 		_combat_target = null
+		_clear_windup()
 		return
 	var dist := _body.global_position.distance_to(_combat_target.global_position)
 	if dist > ATTACK_RANGE:
