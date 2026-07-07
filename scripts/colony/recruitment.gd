@@ -36,7 +36,11 @@ func trail_strength_at(pos: Vector2, trail_points: PackedVector2Array) -> float:
 		var d := pos.distance_to(p)
 		if d < min_dist:
 			min_dist = d
-	return clampf(1.0 - min_dist / 200.0, 0.0, 1.0)
+	# A rally burst widens the trail's reach and boosts its strength.
+	var mult := 1.0
+	if _marker_radial:
+		mult = _marker_radial.get_trail_multiplier()
+	return clampf((1.0 - min_dist / (200.0 * mult)) * mult, 0.0, 1.0)
 
 func _check_reversions() -> void:
 	for unit in get_tree().get_nodes_in_group("colony_units"):

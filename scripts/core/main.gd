@@ -8,6 +8,7 @@ const PLAYER_ATTACK_RANGE := 90.0
 @onready var _marker_radial:  MarkerRadial = $MarkerRadial
 @onready var _camera:         Camera2D     = $Camera2D
 @onready var _anatomy_config: AnatomyConfig = $AnatomyConfig
+@onready var _cocoon:         Cocoon       = $Cocoon
 
 var _colony_hub: ColonyHub = null
 var _game_over := false
@@ -16,6 +17,7 @@ func _ready() -> void:
 	InputScheme.phase_changed.connect(_on_state_changed)
 	InputScheme.mode_changed.connect(_on_state_changed)
 	InputScheme.slot_pressed.connect(_on_slot_pressed)
+	InputScheme.chord_pressed.connect(_on_chord_pressed)
 	_anatomy_config.config_changed.connect(_on_config_changed)
 	_refresh_label()
 
@@ -69,6 +71,8 @@ func _process(delta: float) -> void:
 	if body and is_instance_valid(body):
 		var t := 1.0 - exp(-CAMERA_FOLLOW_RATE * delta)
 		_camera.global_position = _camera.global_position.lerp(body.global_position, t)
+	if _cocoon.is_active() and not _game_over:
+		_debug_label.text = _cocoon.get_status_text()
 
 func _on_state_changed(_v: int) -> void:
 	_refresh_label()
@@ -77,11 +81,47 @@ func _on_slot_pressed(slot: int) -> void:
 	if _game_over:
 		_restart()
 		return
+	if _cocoon.is_active():
+		_cocoon.handle_slot(slot)
+		return
 	if InputScheme.phase == InputScheme.Phase.COMBAT and InputScheme.mode == InputScheme.Mode.PRIMARY:
 		var body := GameState.possessed_body as CreatureBody
 		if body and body.move_set:
 			body.move_set.execute(slot, _nearest_hostile(body))
 	_debug_label.text = InputScheme.get_state_name() + "\nSlot %d" % slot
+
+func _on_chord_pressed(slots: Array) -> void:
+	if _game_over or InputScheme.phase != InputScheme.Phase.COMBAT:
+		return
+	var player := GameState.possessed_body as CreatureBody
+	if player == null or not is_instance_valid(player):
+		return
+	if InputScheme.mode == InputScheme.Mode.PRIMARY:
+		if slots == [0, 3]:
+			_essence_transfer(player)
+		elif slots == [1, 2, 4]:
+			_cocoon.begin_channel(player)
+	else:
+		if slots == [2, 3, 4]:
+			_marker_radial.rally_burst()
+			_debug_label.text = "RALLY BURST — trail surging"
+
+# Bite+Sting on a pinned hostile: rip out its strongest anatomy part. The
+# part joins the player's own body and unlocks in the caste config library.
+func _essence_transfer(player: CreatureBody) -> void:
+	var target := _nearest_hostile(player)
+	if target == null or not target.is_pinned():
+		return
+	var part: AnatomyPartResource = target.anatomy.pop_strongest_part()
+	if part == null:
+		return
+	player.innate_parts.append(part)
+	player.anatomy.absorb(part)
+	if player.move_set:
+		player.move_set.anatomy = player.anatomy
+	AnatomyPartLib.unlock(part)
+	target.take_damage(40.0, "essence")
+	_debug_label.text = "ABSORBED: " + part.display_name
 
 func _on_hostile_died() -> void:
 	# The dying body leaves its group on free; check after that settles.

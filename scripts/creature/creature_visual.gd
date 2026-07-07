@@ -50,6 +50,10 @@ func _draw() -> void:
 			draw_arc(Vector2.ZERO, radius + 6.0, 0.0, TAU, 24, tell, 3.5)
 			draw_circle(Vector2(0, -radius - 12.0), 5.0, tell)
 
+	# Cocoon shell while channeling/molting.
+	if _body.is_channeling:
+		draw_arc(Vector2.ZERO, radius * 0.8, 0.0, TAU, 20, Palette.CURL_RING, 5.0)
+
 	if _body.is_staggered():
 		draw_circle(Vector2.ZERO, radius, Palette.STAGGER_WASH)
 	if _body.is_pinned():

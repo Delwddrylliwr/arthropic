@@ -9,6 +9,9 @@ func _physics_process(_delta: float) -> void:
 	if InputScheme.phase != InputScheme.Phase.COMBAT:
 		body.velocity = Vector2.ZERO
 		return
+	if body.is_channeling:
+		body.velocity = Vector2.ZERO
+		return
 	if body.is_pinned():
 		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")

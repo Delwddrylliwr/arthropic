@@ -6,8 +6,19 @@ var _hud_strategic: CanvasLayer = null
 
 func _ready() -> void:
 	InputScheme.phase_changed.connect(_on_phase_changed)
+	InputScheme.mode_changed.connect(_on_mode_changed)
 	await get_tree().process_frame
 	_find_nodes()
+
+# Tactical pheromone mode slows time rather than pausing it: hostiles and
+# telegraphs stay live, so marker work is never a safe timeout.
+func _on_mode_changed(_new_mode: int) -> void:
+	_update_time_scale()
+
+func _update_time_scale() -> void:
+	var tactical: bool = (InputScheme.phase == InputScheme.Phase.COMBAT
+			and InputScheme.mode == InputScheme.Mode.SECONDARY)
+	Engine.time_scale = 0.5 if tactical else 1.0
 
 func _find_nodes() -> void:
 	_camera        = get_tree().get_first_node_in_group("main_camera")
@@ -15,6 +26,7 @@ func _find_nodes() -> void:
 	_hud_strategic = get_tree().get_first_node_in_group("hud_strategic")
 
 func _on_phase_changed(new_phase: int) -> void:
+	_update_time_scale()
 	if new_phase == InputScheme.Phase.STRATEGIC:
 		_zoom_camera(Vector2(0.3, 0.3), 0.5)
 		if _hud_field:     _hud_field.hide()

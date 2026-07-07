@@ -1,8 +1,9 @@
-[gd_scene load_steps=7 format=3]
+[gd_scene load_steps=8 format=3]
 
 [ext_resource type="Script" path="res://scripts/core/main.gd" id="1_main"]
 [ext_resource type="Script" path="res://scripts/tactics/marker_radial.gd" id="2_radial"]
 [ext_resource type="Script" path="res://scripts/colony/anatomy_config.gd" id="3_anat"]
+[ext_resource type="Script" path="res://scripts/core/cocoon.gd" id="7_cocoon"]
 [ext_resource type="PackedScene" path="res://scenes/garden.tscn" id="4_garden"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_field.tscn" id="5_hud_f"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud_strategic.tscn" id="6_hud_s"]
@@ -18,6 +19,9 @@ script = ExtResource("2_radial")
 
 [node name="AnatomyConfig" type="Node" parent="." groups=["anatomy_config"]]
 script = ExtResource("3_anat")
+
+[node name="Cocoon" type="Node" parent="."]
+script = ExtResource("7_cocoon")
 
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
 layer = 100
