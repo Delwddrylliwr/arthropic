@@ -8,7 +8,10 @@ const PLAYER_ATTACK_RANGE := 90.0
 @onready var _marker_radial:  MarkerRadial = $MarkerRadial
 @onready var _camera:         Camera2D     = $Camera2D
 @onready var _anatomy_config: AnatomyConfig = $AnatomyConfig
-@onready var _cocoon:         Cocoon       = $Cocoon
+# Typed as Node on purpose: a freshly pulled class_name may not be in the
+# editor's global class cache yet, and main.gd must not fail to compile
+# over it. Calls resolve at runtime against the attached cocoon.gd.
+@onready var _cocoon:         Node         = $Cocoon
 
 var _colony_hub: ColonyHub = null
 var _game_over := false
